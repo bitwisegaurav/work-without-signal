@@ -59,7 +59,12 @@ jest.mock('expo-file-system', () => {
     create() {}
   }
   class File extends Directory {
+    exists = true;
     copy() {}
+    delete() {
+      (globalThis as any).mockDeletedFiles.push(this.uri);
+    }
   }
+  (globalThis as any).mockDeletedFiles = [];
   return { Directory, File, Paths: { document: new Directory('file:///docs') } };
 });

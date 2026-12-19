@@ -21,3 +21,29 @@ export const OUTCOME_LABELS: Record<Outcome, string> = {
   no_interest: 'No interest',
   closed: 'Shop closed',
 };
+
+// --- List filters (date / type / sync status) ---
+export type DatePreset = 'today' | 'yesterday' | 'week' | 'all';
+export type StatusFilter = 'all' | 'waiting' | 'failed' | 'synced';
+
+export interface VisitFilter {
+  date: DatePreset;
+  outcome: Outcome | 'all';
+  status: StatusFilter;
+}
+
+export const DEFAULT_FILTER: VisitFilter = { date: 'today', outcome: 'all', status: 'all' };
+
+export const DATE_LABELS: Record<DatePreset, string> = {
+  today: 'Today',
+  yesterday: 'Yesterday',
+  week: 'Last 7 days',
+  all: 'All time',
+};
+
+export const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
+  all: 'All',
+  waiting: 'Waiting to sync',
+  failed: 'Failed',
+  synced: 'Synced',
+};

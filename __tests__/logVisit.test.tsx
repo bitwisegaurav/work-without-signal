@@ -3,9 +3,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { Linking } from 'react-native';
 
 import { resetDbConnectionForTests } from '@/data/db';
-import { createVisit, listTodayVisits } from '@/data/visitRepo';
-import LogVisitScreen from '@/app/log';
-import TodayScreen from '@/app/index';
+import { createVisit, getVisit, listTodayVisits } from '@/data/visitRepo';
+import LogVisitScreen from '@/features/log/LogVisitScreen';
+import TodayScreen from '@/features/today/TodayScreen';
 
 const mockBack = jest.fn();
 jest.mock('expo-router', () => {
@@ -126,4 +126,85 @@ test('the note-length error clears as soon as the note is short enough', async (
 
   await fireEvent.changeText(screen.getByLabelText('Note'), 'short');
   expect(screen.queryByText(/500 characters or fewer/)).toBeNull();
+});
+
+describe('list tools', () => {
+  const seed = (shopName: string, outcome: 'sale' | 'closed' = 'sale') => createVisit({ shopName, outcome, note: '', photoUri: null });
+
+  test('filtering by type narrows the list, and the chip shows the choice', async () => {
+    await seed('Sale Shop', 'sale');
+    await seed('Closed Shop', 'closed');
+    await render(<TodayScreen />);
+    expect(await screen.findByText('Sale Shop')).toBeOnTheScreen();
+    expect(screen.getByText('Closed Shop')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Type filter: all types' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Shop closed' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    await waitFor(() => expect(screen.queryByText('Sale Shop')).toBeNull());
+    expect(screen.getByText('Closed Shop')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Type filter: Shop closed' })).toBeOnTheScreen();
+  });
+
+  test('a filter with no matches offers to clear it', async () => {
+    await seed('Sale Shop', 'sale');
+    await render(<TodayScreen />);
+    await screen.findByText('Sale Shop');
+    await fireEvent.press(screen.getByRole('button', { name: 'Type filter: all types' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Shop closed' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(await screen.findByText('No visits match these filters')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByText('Sale Shop')).toBeOnTheScreen();
+  });
+
+  test('long press selects, a confirm popup guards the delete, and cancel keeps everything', async () => {
+    const a = await seed('First Shop');
+    const b = await seed('Second Shop');
+    await render(<TodayScreen />);
+    await screen.findByText('First Shop');
+
+    await fireEvent(screen.getByLabelText(/^First Shop,/), 'longPress');
+    expect(await screen.findByText('1 selected')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText(/^Second Shop,/));
+    expect(await screen.findByText('2 selected')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete (2)' }));
+    expect(await screen.findByText('Delete 2 visits?')).toBeOnTheScreen();
+    expect(screen.getByText(/2 have not synced yet/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByText('Delete 2 visits?')).toBeNull());
+    expect(await getVisit(a.id)).not.toBeNull();
+    expect(await getVisit(b.id)).not.toBeNull();
+  });
+
+  test('confirming deletes only the selected visits and leaves selection mode', async () => {
+    const a = await seed('First Shop');
+    const b = await seed('Second Shop');
+    await render(<TodayScreen />);
+    await screen.findByText('First Shop');
+
+    await fireEvent(screen.getByLabelText(/^First Shop,/), 'longPress');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete (1)' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => expect(screen.queryByText('First Shop')).toBeNull());
+    expect(screen.getByText('Second Shop')).toBeOnTheScreen();
+    expect(screen.queryByText(/selected/)).toBeNull();
+    expect(await getVisit(a.id)).toBeNull();
+    expect(await getVisit(b.id)).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Log visit' })).toBeOnTheScreen();
+  });
+
+  test('loads the next page when the list is scrolled to the end', async () => {
+    for (let i = 1; i <= 25; i++) await seed(`Bulk ${i}`);
+    await render(<TodayScreen />);
+    expect(await screen.findByText('Bulk 25')).toBeOnTheScreen(); // newest first
+    expect(screen.queryByText("You've reached the end")).toBeNull(); // 5 more still waiting
+
+    await fireEvent(screen.getByTestId('visit-list'), 'endReached');
+    expect(await screen.findByText("You've reached the end")).toBeOnTheScreen();
+  });
 });

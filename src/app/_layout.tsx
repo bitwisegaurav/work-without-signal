@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import { getDb } from '@/data/db';
 import { startAutoSync } from '@/sync/syncService';
-import { colors } from '@/ui/theme';
+import { colors } from '@/theme';
 
 export default function RootLayout() {
   useEffect(() => {

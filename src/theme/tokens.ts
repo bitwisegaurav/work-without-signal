@@ -1,7 +1,5 @@
-// Single source of design tokens.
+// Design tokens: the single source for colour, spacing, type and shadows.
 // "Field Desk": cool grey canvas, white surfaces, deep-teal brand, tinted status pills.
-// Sync status is always icon + text (never colour alone).
-import type { Outcome, SyncStatus } from '@/domain/types';
 
 export const colors = {
   bg: '#F3F5F7', // screen canvas
@@ -37,21 +35,4 @@ export const shadow = {
 };
 export const shadowRaised = {
   boxShadow: '0 2px 4px rgba(11, 107, 99, 0.12), 0 10px 28px rgba(16, 24, 40, 0.2)',
-};
-
-type StatusIcon = 'time-outline' | 'sync' | 'alert-circle' | 'checkmark-circle';
-
-// `label` is the full wording (screen readers, banners); `short` fits beside a row.
-export const STATUS_UI: Record<SyncStatus, { label: string; short: string; icon: StatusIcon; fg: string; bg: string }> = {
-  pending: { label: 'Saved on phone – waiting to sync', short: 'Waiting', icon: 'time-outline', fg: colors.warn, bg: colors.warnBg },
-  syncing: { label: 'Syncing…', short: 'Syncing…', icon: 'sync', fg: colors.info, bg: colors.infoBg },
-  failed: { label: 'Sync failed – use Retry', short: 'Failed', icon: 'alert-circle', fg: colors.danger, bg: colors.dangerBg },
-  synced: { label: 'Synced', short: 'Synced', icon: 'checkmark-circle', fg: colors.ok, bg: colors.okBg },
-};
-
-export const OUTCOME_ICON: Record<Outcome, 'cash-outline' | 'call-outline' | 'close-circle-outline' | 'lock-closed-outline'> = {
-  sale: 'cash-outline',
-  follow_up: 'call-outline',
-  no_interest: 'close-circle-outline',
-  closed: 'lock-closed-outline',
 };

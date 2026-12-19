@@ -15,7 +15,7 @@ Camera capture needs a real device (simulators have no camera).
 ## Checks
 
 ```bash
-npm test             # Jest + React Native Testing Library (34 tests)
+npm test             # Jest + React Native Testing Library (45 tests)
 npm run typecheck
 npm run lint
 ```
@@ -29,6 +29,31 @@ npm run lint
 4. Turn the switch off and tap **Retry failed syncs**: rows become "Synced". The mock stores by visit id, so retries never create duplicates.
 
 Sync also runs on launch, when the app returns to the foreground, and when the network comes back.
+
+## List tools
+
+- **Filters** (chips under the header, one bottom sheet): date (Today / Yesterday / Last 7 days / All time), type (outcome), sync status (waiting / failed / synced). Dates use the device's local day.
+- **Delete**: long-press a visit to start selecting, tap to add or remove, then **Delete (n)** and confirm in the popup. The popup warns when selected visits haven't synced yet. Photos are removed from the phone too. Android back leaves selection mode.
+- **Pull to refresh**, **pagination** (20 per page, loads on scroll), and skeleton / "Loading more…" states.
+- Deleting only removes the local copy; the mock server keeps whatever it already received.
+
+## Project structure
+
+```
+src/
+  app/            routes only (thin files that re-export a screen)
+  features/
+    today/        Today's Visits: TodayScreen, styles.ts, summary.ts, components/, hooks/
+    log/          Log a Visit:    LogVisitScreen, styles.ts, components/, hooks/
+  components/     shared UI (Button, Banner, StatusChip, ConfirmDialog)
+  hooks/          shared hooks (useOnline)
+  theme/          design tokens (tokens.ts) and status/outcome icons+colours (visuals.ts)
+  domain/         pure logic: types, dates, validation
+  data/           SQLite, visit repository, photo storage
+  sync/           sync service, mock API, optional HTTP API
+```
+
+Rule of thumb: logic lives in `hooks/`, `domain/`, `data/`, `sync/`; looks live in `styles.ts` and `theme/`; screens just wire them together.
 
 ## How it works
 
@@ -45,7 +70,7 @@ Copy `.env.example` to `.env` and replace `[API_URL]` and `[API_KEY]`. The app p
 
 ## What was and wasn't verified
 
-Verified: Jest (34 tests incl. validation, local-date filter, reopen storage, offline save, sync success, fail then recover, no duplicates on concurrent and repeated retries, RNTL log-then-list), `tsc --noEmit`, `expo lint`, `expo-doctor`.
+Verified: Jest (45 tests incl. validation, local-date filter, reopen storage, offline save, sync success, fail then recover, no duplicates on concurrent and repeated retries, RNTL log-then-list), `tsc --noEmit`, `expo lint`, `expo-doctor`.
 
 Android emulator QA (Pixel_10_Pro, Expo Go, 2026-12-19; findings in `issues.md`): both screens, validation, ordering, offline save and restart
 persistence, simulated failure with manual and automatic recovery, camera capture/cancel/permission-denied, saved note and photo readable after a

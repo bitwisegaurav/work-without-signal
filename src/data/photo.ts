@@ -9,3 +9,14 @@ export async function persistPhoto(tempUri: string): Promise<string> {
   new File(tempUri).copy(dest);
   return dest.uri;
 }
+
+/** Removes a saved photo file. Only touches our own photos folder, and never throws. */
+export function deletePhoto(uri: string | null): void {
+  try {
+    if (!uri || !uri.startsWith(new Directory(Paths.document, 'photos').uri)) return;
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // an already-missing file is fine
+  }
+}
