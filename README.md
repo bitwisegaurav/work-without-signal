@@ -22,6 +22,8 @@ npm run lint
 
 ## Demo: offline and retry
 
+Demo recording: [Watch on Google Drive](https://drive.google.com/file/d/17UWcoFKTCD26F7I_wSuBpQCfd49FkXoP/view)
+
 1. On Today's Visits tap **Log visit**, fill shop name, outcome, note (photo optional), **Save visit**.
    The success message says "Saved on this phone". The row shows "Saved on phone – waiting to sync" until sync runs.
 2. Turn on **Simulate sync failure** (demo switch on Today), then tap **Retry failed syncs**: rows show "Sync failed – use Retry". A row's own **Retry** only retries that visit. Tap a row's "View note and photo" to review what was saved.
@@ -77,7 +79,7 @@ persistence, simulated failure with manual and automatic recovery, camera captur
 force-stop and relaunch, day rollover refresh, and row-vs-bulk retry all passed on the emulator. Two later findings (overlapping row and bulk retries,
 stale note-length error) were fixed and are covered by unit tests; they have not been re-run on the emulator.
 
-**Not verified**: iOS simulator (disk was full), TalkBack, a standalone release build, and there is no demo recording.
+**Not verified**: iOS simulator (disk was full), TalkBack, a standalone release build, and the demo recording was not re-checked against these notes.
 
 ## Improvement with more time
 
