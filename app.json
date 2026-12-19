@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "works-without-signal",
+    "name": "Works Without Signal",
     "slug": "works-without-signal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.example.workswithoutsignal"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +17,24 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "dev.example.workswithoutsignal"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Works Without Signal uses the camera to photograph the shop front for your visit log.",
+          "photosPermission": false
+        }
+      ],
+      "expo-asset"
+    ],
+    "scheme": "workswithoutsignal"
   }
 }

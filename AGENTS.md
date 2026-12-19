@@ -1,5 +1,17 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Mobile design brief
+
+For a UI redesign, implement both screens in the React Native app and review them on the Android emulator. Design for a field agent holding a phone in one hand who needs to log a visit quickly outdoors. Use a light neutral canvas, dark legible type, one primary accent, and restrained status colors. Make shop names and primary actions the strongest elements. Use shared typography, spacing, colors, and button treatments from `src/ui/theme.ts` and `src/ui/components.tsx`.
+
+- **Today’s Visits** — Keep the date secondary to the screen title. Give each row a clear reading order: shop name, outcome and time, then sync status. Use light separators and one clear disclosure for saved details. Keep row retry beside the failure it applies to and keep bulk retry distinguishable. Use a compact offline message and keep the demo control visually secondary. Keep Log visit within thumb reach.
+- **Log a Visit** — Give the shop field, outcome picker, note, and optional photo distinct spacing. Replace four oversized outlined choices with a compact, readable selection group that keeps every option easy to tap. Keep Save prominent and reachable with the keyboard open. Show validation beside the field and make the first error discoverable when saving. Keep the photo preview, retake, and remove controls easy to find once a photo exists.
+- **Shared layout** — Use consistent gutters and a restrained type scale. Reserve heavy borders and saturated fills for focus, selection, and actionable problems. Use text and icons for sync status. Keep tap targets at least 48 dp, respect safe areas, and allow long shop names and larger text to wrap. Keep the existing offline, persistence, retry, date, and photo behavior intact.
+
+### Emulator design review
+
+Capture both screens before the redesign and compare against the finished build. Review the empty and populated list, an offline save, a failed sync with both retry actions, expanded details with a photo, and the form with the keyboard, validation, and photo preview. Try a narrow layout around 360 dp and a long shop name. Fix visible clipping, covered controls, and unclear tap targets before calling the design complete. Report which states were visually verified.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
